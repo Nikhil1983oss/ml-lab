@@ -557,6 +557,10 @@ html, body {
   cursor: grab;
   touch-action: none;
 }
+.lab-stack .canvas-stage canvas {
+  touch-action: none;
+  display: block;
+}
 
 /* Futuristic HUD Corner Brackets */
 .lab-stack .canvas-stage::before,

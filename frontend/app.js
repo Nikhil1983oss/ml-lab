@@ -85,6 +85,9 @@
     container: null,
     spherical: { radius: 8.5, theta: 0.78, phi: 1.08 },
     dragging: false,
+    dragMode: 'orbit',   // 'orbit' | 'zoom'
+    activePointers: new Map(),
+    lastPinchDist: null,
     prevMouse: { x: 0, y: 0 },
     autoRotate: true,
     raycaster: null,
@@ -149,13 +152,40 @@
       this.raycaster = new THREE.Raycaster();
       this.mouseNdc = new THREE.Vector2();
 
-      // Pointer Orbit + Wheel Zoom + Raycaster Hover Inspector
+      // Pointer Orbit + 2-Finger Pinch Zoom + 1-Finger Zoom Mode + Wheel Zoom + Raycaster Hover
       const dom = this.renderer.domElement;
+      dom.style.touchAction = 'none';
       const tooltip = document.getElementById('hover-hud-tooltip');
+
+      const getPinchDist = () => {
+        const pts = Array.from(this.activePointers.values());
+        if (pts.length < 2) return null;
+        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      };
+
+      const endPointer = (e) => {
+        this.activePointers.delete(e.pointerId);
+        this.lastPinchDist = null;
+        if (this.activePointers.size === 1) {
+          const rem = Array.from(this.activePointers.values())[0];
+          this.prevMouse = { x: rem.x, y: rem.y };
+          this.dragging = true;
+        } else if (this.activePointers.size === 0) {
+          this.dragging = false;
+        }
+      };
+
       dom.addEventListener('pointerdown', (e) => {
-        this.dragging = true;
-        this.setAutoSpin(false);
-        this.prevMouse = { x: e.clientX, y: e.clientY };
+        this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.activePointers.size === 1) {
+          this.dragging = true;
+          if (this.dragMode === 'orbit') this.setAutoSpin(false);
+          this.prevMouse = { x: e.clientX, y: e.clientY };
+          this.lastPinchDist = null;
+        } else if (this.activePointers.size === 2) {
+          this.dragging = false;
+          this.lastPinchDist = getPinchDist();
+        }
         if (tooltip) tooltip.style.display = 'none';
       });
       dom.addEventListener('pointerleave', () => {
@@ -163,7 +193,7 @@
         if (this.hoveredMesh) { this.hoveredMesh.scale.set(1, 1, 1); this.hoveredMesh = null; }
       });
       dom.addEventListener('pointermove', (e) => {
-        if (this.dragging || !this.raycaster || !this.hoverTargets.length) return;
+        if (this.dragging || this.activePointers.size > 0 || !this.raycaster || !this.hoverTargets.length) return;
         const rect = dom.getBoundingClientRect();
         this.mouseNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         this.mouseNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -182,20 +212,35 @@
           tooltip.style.display = 'none';
         }
       });
-      window.addEventListener('pointerup', () => { this.dragging = false; });
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
       window.addEventListener('pointermove', (e) => {
-        if (!this.dragging) return;
+        if (this.activePointers.has(e.pointerId)) {
+          this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+        if (this.activePointers.size === 2) {
+          const dist = getPinchDist();
+          if (dist !== null && this.lastPinchDist !== null) {
+            this.zoomBy(-(dist - this.lastPinchDist) * 0.025);
+          }
+          this.lastPinchDist = dist;
+          return;
+        }
+        if (!this.dragging || this.activePointers.size !== 1) return;
         const dx = e.clientX - this.prevMouse.x;
         const dy = e.clientY - this.prevMouse.y;
         this.prevMouse = { x: e.clientX, y: e.clientY };
-        this.spherical.theta -= dx * 0.008;
-        this.spherical.phi = Math.max(0.18, Math.min(Math.PI - 0.18, this.spherical.phi - dy * 0.008));
-        this.updateCamera();
+        if (this.dragMode === 'zoom') {
+          this.zoomBy(dy * 0.032);
+        } else {
+          this.spherical.theta -= dx * 0.008;
+          this.spherical.phi = Math.max(0.18, Math.min(Math.PI - 0.18, this.spherical.phi - dy * 0.008));
+          this.updateCamera();
+        }
       });
       dom.addEventListener('wheel', (e) => {
         e.preventDefault();
-        this.spherical.radius = Math.max(4.5, Math.min(16, this.spherical.radius + e.deltaY * 0.005));
-        this.updateCamera();
+        this.zoomBy(e.deltaY * 0.005);
       }, { passive: false });
 
       window.addEventListener('resize', () => this.resize());
@@ -221,6 +266,20 @@
         btn.textContent = this.autoRotate ? 'Spin: On' : 'Spin: Off';
         btn.classList.toggle('active', this.autoRotate);
       }
+    },
+
+    setDragMode(mode) {
+      this.dragMode = mode === 'zoom' ? 'zoom' : 'orbit';
+      const btn = document.getElementById('drag-mode-btn');
+      if (btn) {
+        btn.textContent = this.dragMode === 'zoom' ? 'Drag: Zoom' : 'Drag: Orbit';
+        btn.classList.toggle('active', this.dragMode === 'zoom');
+      }
+    },
+
+    zoomBy(delta) {
+      this.spherical.radius = Math.max(3.5, Math.min(18, this.spherical.radius + delta));
+      this.updateCamera();
     },
 
     setPreset(preset) {
@@ -2041,6 +2100,11 @@
     });
     document.getElementById('reset-orbit-btn').onclick = () => ThreeStudio.resetOrbit();
     document.getElementById('toggle-spin-btn').onclick = () => ThreeStudio.setAutoSpin(!ThreeStudio.autoRotate);
+    document.getElementById('drag-mode-btn').onclick = () => {
+      ThreeStudio.setDragMode(ThreeStudio.dragMode === 'orbit' ? 'zoom' : 'orbit');
+    };
+    document.getElementById('zoom-in-btn').onclick = () => ThreeStudio.zoomBy(-1.1);
+    document.getElementById('zoom-out-btn').onclick = () => ThreeStudio.zoomBy(1.1);
     document.querySelectorAll('[data-cam]').forEach(btn => {
       btn.onclick = () => ThreeStudio.setPreset(btn.dataset.cam);
     });

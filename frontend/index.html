@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <link rel="stylesheet" href="/static/styles.css?v=5" />
+  <link rel="stylesheet" href="/static/styles.css?v=6" />
 </head>
 <body>
   <div class="app-frame">
@@ -118,12 +118,15 @@
                   <button class="cam-btn" data-cam="top" type="button">Top</button>
                   <button class="cam-btn" data-cam="side" type="button">Side</button>
                   <button id="toggle-spin-btn" class="cam-btn active" type="button">Spin: On</button>
+                  <button id="drag-mode-btn" class="cam-btn" type="button" title="Toggle finger drag between Orbit and Zoom">Drag: Orbit</button>
+                  <button id="zoom-in-btn" class="cam-btn" type="button" aria-label="Zoom In">+</button>
+                  <button id="zoom-out-btn" class="cam-btn" type="button" aria-label="Zoom Out">−</button>
                   <button id="reset-orbit-btn" class="cam-btn" type="button">Reset</button>
                 </div>
               </div>
 
               <div class="canvas-stage" id="three-container">
-                <div id="viewport-caption" class="viewport-caption">Drag to orbit · Scroll to zoom</div>
+                <div id="viewport-caption" class="viewport-caption">Drag to orbit · Pinch / Scroll to zoom</div>
                 <div id="hover-hud-tooltip" class="hover-hud-tooltip" style="display:none;"></div>
               </div>
 
@@ -180,6 +183,6 @@
   </div>
 
   <div id="rail-backdrop" class="rail-backdrop"></div>
-  <script src="/static/app.js?v=5"></script>
+  <script src="/static/app.js?v=6"></script>
 </body>
 </html>
