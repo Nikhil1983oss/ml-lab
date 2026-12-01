@@ -1,0 +1,25 @@
+# Dependencies & Virtual Environments
+node_modules/
+.venv/
+venv/
+env/
+ENV/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Vercel & Local runtime state
+.vercel/
+.env
+.env.*
+progress_store.json
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

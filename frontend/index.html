@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier ML — Interactive 3D Machine Learning Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=4" />
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Minimalist Top Header -->
+    <header class="header-bar">
+      <div class="header-left">
+        <button id="mobile-menu-btn" class="icon-btn mobile-only" type="button" aria-label="Open modules">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+        <button id="brand-reset-btn" class="brand-lockup" type="button">
+          <span class="brand-emblem">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="5" r="2.2"></circle>
+              <circle cx="5.5" cy="17" r="2.2"></circle>
+              <circle cx="18.5" cy="17" r="2.2"></circle>
+              <line x1="10.8" y1="7" x2="6.7" y2="15"></line>
+              <line x1="13.2" y1="7" x2="17.3" y2="15"></line>
+              <line x1="7.8" y1="17" x2="16.2" y2="17"></line>
+            </svg>
+          </span>
+          <span class="brand-words">
+            <strong>Atelier ML</strong>
+            <small>Python FastAPI · 3D Workbench</small>
+          </span>
+        </button>
+      </div>
+
+      <div class="header-right">
+        <span id="live-day-pill" class="live-day-pill" title="Live local day &amp; time">—</span>
+        <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" title="Toggle Light / Dark mode">Light</button>
+        <span id="api-status-pill" class="status-badge">Connecting…</span>
+        <div class="mastery-chip" title="Overall Course Progress">
+          <span class="mastery-label">Progress</span>
+          <div class="mastery-bar"><div id="global-prog-fill" class="mastery-fill" style="width:0%"></div></div>
+          <span id="global-prog-pct" class="mastery-num">0%</span>
+        </div>
+        <button id="sandbox-nav-btn" class="theme-toggle-btn" type="button" title="Interactive Python Code Sandbox">Code Sandbox</button>
+        <button id="exam-nav-btn" class="theme-toggle-btn" type="button" title="Timed Course Exam">Exam Mode</button>
+        <button id="report-nav-btn" class="theme-toggle-btn" type="button" title="Printable Lab Report &amp; PDF">Lab Report</button>
+        <button id="capstone-nav-btn" class="btn-pill-dark" type="button">Capstone Project</button>
+      </div>
+    </header>
+
+    <div class="studio-shell">
+      <!-- Left Curriculum Rail -->
+      <aside id="module-rail" class="module-rail" aria-label="Course Modules">
+        <div class="rail-section-label">Course Modules</div>
+        <nav id="unit-track-nav" class="rail-list">
+          <!-- Populated dynamically -->
+        </nav>
+
+        <div class="rail-footer">
+          <div class="rail-ref">
+            <span class="rail-ref-kicker">Reference</span>
+            <p>A. Géron, <em>Hands-On Machine Learning</em> (3rd Ed.)</p>
+          </div>
+          <div id="footer-reset-area" class="rail-reset">
+            <button id="reset-progress-trigger" class="btn-text-muted" type="button">Reset saved progress</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Stage -->
+      <main class="stage-main">
+        <!-- Unit Workspace -->
+        <div id="unit-view-wrapper">
+          <section class="module-banner">
+            <div class="banner-top">
+              <span id="unit-meta-left" class="pill-meta">MODULE 01 · 10 HRS</span>
+              <span id="unit-meta-right" class="pill-meta-outline">0% COMPLETE</span>
+            </div>
+            <div class="banner-content">
+              <div>
+                <h1 id="unit-title" class="display-title">Loading…</h1>
+                <p id="unit-subtitle" class="banner-sub"></p>
+              </div>
+              <div class="view-switcher" role="tablist">
+                <button class="switch-tab active" data-tab="sim" type="button">3D Lab</button>
+                <button class="switch-tab" data-tab="notes" type="button">Study Guide</button>
+                <button class="switch-tab" data-tab="syllabus" type="button">Checklist &amp; Quiz</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab: 3D Lab (Mission Bar + Panoramic 3D Stage Top + 2-Column Dock Below) -->
+          <section id="tab-sim" class="lab-stack">
+            <div id="lab-mission-bar" class="mission-bar">
+              <div class="mission-left">
+                <span class="mission-kicker">LAB MISSION</span>
+                <span id="mission-text" class="mission-text">Loading mission…</span>
+              </div>
+              <span id="mission-badge" class="mission-status">IN PROGRESS</span>
+            </div>
+
+            <div class="surface-card stage-card">
+              <div class="panel-head stage-toolbar">
+                <div class="stage-title-group">
+                  <span id="viewport-label" class="panel-kicker">3D INTERACTIVE SCENE</span>
+                  <span id="sim-status-tag" class="tag-solid">RAW</span>
+                </div>
+                <div class="cam-presets" role="group" aria-label="Camera Presets">
+                  <button class="cam-btn active" data-cam="iso" type="button">Iso</button>
+                  <button class="cam-btn" data-cam="top" type="button">Top</button>
+                  <button class="cam-btn" data-cam="side" type="button">Side</button>
+                  <button id="toggle-spin-btn" class="cam-btn active" type="button">Spin: On</button>
+                  <button id="reset-orbit-btn" class="cam-btn" type="button">Reset</button>
+                </div>
+              </div>
+
+              <div class="canvas-stage" id="three-container">
+                <div id="viewport-caption" class="viewport-caption">Drag to orbit · Scroll to zoom</div>
+                <div id="hover-hud-tooltip" class="hover-hud-tooltip" style="display:none;"></div>
+              </div>
+
+              <div class="legend-dock">
+                <strong id="viewport-legend-title">Legend</strong>
+                <span id="viewport-legend-body"></span>
+              </div>
+            </div>
+
+            <div class="dock-grid">
+              <div class="surface-card">
+                <div class="panel-head">
+                  <span id="sim-panel-title" class="panel-kicker">PARAMETERS &amp; CONTROLS</span>
+                  <span class="mono-dim">Interactive</span>
+                </div>
+                <div class="panel-body">
+                  <div id="sim-controls" class="controls-stack"></div>
+                </div>
+              </div>
+
+              <div class="surface-card">
+                <div class="panel-head">
+                  <span class="panel-kicker">Scikit-Learn Telemetry</span>
+                  <span class="mono-dim">FastAPI · Real-Time</span>
+                </div>
+                <div class="panel-body">
+                  <div id="sim-metrics" class="readout-grid"></div>
+                  <div id="sim-extra-widget"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab: Study Guide -->
+          <section id="tab-notes" class="guide-grid" style="display:none;"></section>
+
+          <!-- Tab: Checklist & Quiz -->
+          <section id="tab-syllabus" class="check-quiz-grid" style="display:none;"></section>
+        </div>
+
+        <!-- Capstone Workspace -->
+        <div id="capstone-view-wrapper" style="display:none;"></div>
+
+        <!-- Timed Course Exam Workspace -->
+        <div id="exam-view-wrapper" style="display:none;"></div>
+
+        <!-- Editable Python Code Sandbox Workspace -->
+        <div id="sandbox-view-wrapper" style="display:none;"></div>
+
+        <!-- Printable Lab Report Workspace -->
+        <div id="report-view-wrapper" style="display:none;"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="rail-backdrop" class="rail-backdrop"></div>
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index.py"
+    }
+  ],
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "frontend/**",
+      "excludeFiles": "{.venv,venv,node_modules,__pycache__}/**",
+      "maxDuration": 30
+    }
+  }
+}
