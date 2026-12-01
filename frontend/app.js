@@ -199,6 +199,9 @@
       }, { passive: false });
 
       window.addEventListener('resize', () => this.resize());
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => this.resize()).observe(containerEl);
+      }
       this.animate();
     },
 
